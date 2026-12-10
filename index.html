@@ -213,6 +213,7 @@
                 <button data-tab="dues" onclick="switchTab('dues')" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition">
                     <i class="fa-solid fa-book-open-reader"></i> বাকি খাতা
                 </button>
+                <button data-tab="dealers" onclick="switchTab('dealers')" class="owner-only nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition"><i class="fa-solid fa-truck"></i> ডিলারের পাওনা</button>
                 <button data-tab="reports" onclick="switchTab('reports')" class="owner-only nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition">
                     <i class="fa-solid fa-file-invoice-dollar"></i> রিপোর্ট
                 </button>
@@ -855,6 +856,23 @@
         </section>
 
         <!-- ==================== 6. REPORTS SECTION ==================== -->
+        <section id="tab-dealers" class="owner-only tab-content hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div><h2 class="text-xl font-bold text-slate-800">ডিলারের পাওনা</h2><p class="text-sm text-slate-500">বাকিতে নেওয়া মাল ও পরিশোধের হিসাব</p></div>
+                <button onclick="openDealerTxn('purchase','')" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl"><i class="fa-solid fa-plus"></i> বাকিতে মাল নিলাম</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-rose-200"><span class="text-xs text-slate-500">ডিলারদের মোট পাওনা (বাকি)</span><div id="dealer-total-due" class="text-2xl font-bold text-rose-600 mt-1">৳ ০</div><div id="dealer-count" class="text-xs text-slate-500 mt-1"></div></div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200"><span class="text-xs text-slate-500">এই মাসে পরিশোধ করেছি</span><div id="dealer-month-paid" class="text-2xl font-bold text-emerald-600 mt-1">৳ ০</div></div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200"><span class="text-xs text-slate-500">কীভাবে চলে</span><div class="text-xs text-slate-600 mt-1">বাকিতে মাল নিলে "বাকিতে মাল নিলাম" চাপুন। টাকা দিলে ডিলারের পাশে "পরিশোধ" চাপুন।</div></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+                <table class="w-full text-sm text-left"><thead class="bg-slate-50 text-slate-600"><tr>
+                    <th class="py-3 px-4">ডিলারের নাম</th><th class="py-3 px-4 text-right">মোট নেওয়া</th><th class="py-3 px-4 text-right">মোট দিয়েছি</th><th class="py-3 px-4 text-right">এখন বাকি</th><th class="py-3 px-4 text-center">অ্যাকশন</th>
+                </tr></thead><tbody id="dealer-body" class="divide-y divide-slate-100"></tbody></table>
+            </div>
+        </section>
+
         <section id="tab-reports" class="tab-content hidden space-y-6">
             <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
                 <div>
@@ -1174,6 +1192,26 @@
     </div>
 
     <!-- 6. Custom Confirmation & Message Modal (Replaces alert & confirm) -->
+    <div id="modal-dealer-txn" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl p-5 space-y-3">
+            <h3 id="dealer-txn-title" class="text-lg font-bold text-slate-800"></h3>
+            <input type="hidden" id="dealer-txn-type">
+            <div><label class="text-xs font-semibold text-slate-600">ডিলারের নাম</label><input id="dealer-txn-name" list="dealer-names" class="w-full mt-1 px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm" placeholder="যেমন: রহিম টেলিকম"><datalist id="dealer-names"></datalist></div>
+            <div class="grid grid-cols-2 gap-3">
+                <div><label class="text-xs font-semibold text-slate-600">টাকার পরিমাণ</label><input id="dealer-txn-amount" type="number" min="0" class="w-full mt-1 px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm"></div>
+                <div><label class="text-xs font-semibold text-slate-600">তারিখ</label><input id="dealer-txn-date" type="date" class="w-full mt-1 px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm"></div>
+            </div>
+            <div><label class="text-xs font-semibold text-slate-600">নোট (ঐচ্ছিক)</label><input id="dealer-txn-note" class="w-full mt-1 px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm" placeholder="যেমন: ডিসপ্লে ও ব্যাটারির মাল"></div>
+            <div class="flex gap-2 pt-1"><button onclick="closeModal('modal-dealer-txn')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-xl">বাতিল</button><button onclick="saveDealerTxn()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl">সেভ করুন</button></div>
+        </div>
+    </div>
+    <div id="modal-dealer-history" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between"><h3 id="dealer-hist-title" class="text-lg font-bold text-slate-800"></h3><button onclick="closeModal('modal-dealer-history')" class="text-slate-400 hover:text-slate-600 text-xl"><i class="fa-solid fa-xmark"></i></button></div>
+            <div id="dealer-hist-sum" class="text-sm text-slate-600"></div>
+            <div id="dealer-hist-list" class="divide-y divide-slate-100"></div>
+        </div>
+    </div>
     <div id="modal-dialog" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4 no-print">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-center">
             <div id="dialog-icon" class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 mx-auto flex items-center justify-center text-2xl">
@@ -1207,6 +1245,7 @@
             sales: [],
             servicings: [],
             expenses: [],
+            dealerTxns: [], // { id, dealer, date, type: 'purchase'|'payment', amount, note }
             dueTransactions: [] // { id, customerName, customerPhone, date, type: 'due'|'payment', amount, note, refId }
         };
 
@@ -1409,6 +1448,7 @@
             renderServicingTable();
             renderExpensesTable();
             renderDueLedger();
+            renderDealers();
             generateReports();
         }
 
@@ -2661,7 +2701,8 @@
                                     sales: restoredData.sales || [],
                                     servicings: restoredData.servicings || [],
                                     expenses: restoredData.expenses || [],
-                                    dueTransactions: restoredData.dueTransactions || []
+                                    dueTransactions: restoredData.dueTransactions || [],
+                                    dealerTxns: restoredData.dealerTxns || []
                                 };
                                 saveData();
                                 fileInput.value = '';
@@ -2693,11 +2734,89 @@
                 'সব ডেটা মুছে ফেলবেন?',
                 'সতর্কতা: দোকানের সকল পণ্য, বিক্রি, সার্ভিসিং, খরচ এবং বাকি খাতার হিসাব চিরতরে মুছে যাবে!',
                 () => {
-                    appData = { products: [], sales: [], servicings: [], expenses: [], dueTransactions: [] };
+                    appData = { products: [], sales: [], servicings: [], expenses: [], dueTransactions: [], dealerTxns: [] };
                     saveData();
                     showToast('সব ডেটা মুছে ফেলা হয়েছে!');
                 }
             );
+        }
+
+        // ==================== ডিলারের পাওনা ====================
+        let dealerHistName = '';
+        const dlrEsc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        function dealerSummary() {
+            const m = {};
+            (appData.dealerTxns || []).forEach(t => {
+                const k = t.dealer;
+                m[k] = m[k] || { name: k, taken: 0, paid: 0 };
+                if (t.type === 'purchase') m[k].taken += Number(t.amount); else m[k].paid += Number(t.amount);
+            });
+            return Object.values(m).map(d => ({ ...d, due: d.taken - d.paid })).sort((a, b) => b.due - a.due);
+        }
+        function renderDealers() {
+            const body = document.getElementById('dealer-body');
+            if (!body) return;
+            const list = dealerSummary();
+            document.getElementById('dealer-total-due').textContent = formatTaka(list.reduce((s, d) => s + Math.max(d.due, 0), 0));
+            const month = getTodayStr().slice(0, 7);
+            const mp = (appData.dealerTxns || []).filter(t => t.type === 'payment' && String(t.date).slice(0, 7) === month).reduce((s, t) => s + Number(t.amount), 0);
+            document.getElementById('dealer-month-paid').textContent = formatTaka(mp);
+            document.getElementById('dealer-count').textContent = list.filter(d => d.due > 0).length.toLocaleString('bn-BD') + ' জন ডিলারের বাকি আছে';
+            document.getElementById('dealer-names').innerHTML = list.map(d => `<option value="${dlrEsc(d.name)}">`).join('');
+            body.innerHTML = list.length ? list.map(d => {
+                const e = encodeURIComponent(d.name);
+                return `<tr><td class="py-3 px-4 font-semibold text-slate-800">${dlrEsc(d.name)}</td>
+                <td class="py-3 px-4 text-right text-slate-600">${formatTaka(d.taken)}</td>
+                <td class="py-3 px-4 text-right text-emerald-600">${formatTaka(d.paid)}</td>
+                <td class="py-3 px-4 text-right font-bold ${d.due > 0 ? 'text-rose-600' : 'text-emerald-600'}">${d.due > 0 ? formatTaka(d.due) : 'পরিশোধিত'}</td>
+                <td class="py-3 px-4 text-center whitespace-nowrap space-x-1">
+                  <button onclick="openDealerTxn('payment', decodeURIComponent('${e}'))" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">পরিশোধ</button>
+                  <button onclick="openDealerTxn('purchase', decodeURIComponent('${e}'))" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg">+ বাকি মাল</button>
+                  <button onclick="openDealerHistory(decodeURIComponent('${e}'))" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg">ইতিহাস</button></td></tr>`;
+            }).join('') : '<tr><td colspan="5" class="py-10 text-center text-slate-400">এখনও কোনো ডিলারের হিসাব নেই</td></tr>';
+        }
+        function openDealerTxn(type, name) {
+            document.getElementById('dealer-txn-type').value = type;
+            document.getElementById('dealer-txn-title').textContent = type === 'purchase' ? 'ডিলারের কাছ থেকে বাকিতে মাল নেওয়া' : 'ডিলারকে টাকা পরিশোধ';
+            document.getElementById('dealer-txn-name').value = name || '';
+            const d = dealerSummary().find(x => x.name === name);
+            document.getElementById('dealer-txn-amount').value = (type === 'payment' && d && d.due > 0) ? d.due : '';
+            document.getElementById('dealer-txn-date').value = getTodayStr();
+            document.getElementById('dealer-txn-note').value = '';
+            openModal('modal-dealer-txn');
+        }
+        function saveDealerTxn() {
+            const type = document.getElementById('dealer-txn-type').value;
+            const dealer = document.getElementById('dealer-txn-name').value.trim();
+            const amount = Number(document.getElementById('dealer-txn-amount').value);
+            const date = document.getElementById('dealer-txn-date').value || getTodayStr();
+            const note = document.getElementById('dealer-txn-note').value.trim();
+            if (!dealer) return showToast('ডিলারের নাম দিন', 'error');
+            if (!(amount > 0)) return showToast('সঠিক টাকার পরিমাণ দিন', 'error');
+            appData.dealerTxns = appData.dealerTxns || [];
+            appData.dealerTxns.unshift({ id: genId('DLR'), dealer, date, type, amount, note });
+            saveData();
+            closeModal('modal-dealer-txn');
+            showToast(type === 'purchase' ? 'বাকির হিসাব যুক্ত হয়েছে' : 'পরিশোধ সেভ হয়েছে');
+        }
+        function openDealerHistory(name) {
+            dealerHistName = name;
+            const txns = (appData.dealerTxns || []).filter(t => t.dealer === name).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+            const d = dealerSummary().find(x => x.name === name) || { taken: 0, paid: 0, due: 0 };
+            document.getElementById('dealer-hist-title').textContent = name;
+            document.getElementById('dealer-hist-sum').innerHTML = `মোট নেওয়া: <b>${formatTaka(d.taken)}</b> | দিয়েছি: <b class="text-emerald-600">${formatTaka(d.paid)}</b> | বাকি: <b class="text-rose-600">${formatTaka(d.due)}</b>`;
+            document.getElementById('dealer-hist-list').innerHTML = txns.map(t => `<div class="py-2.5 flex items-center justify-between gap-3">
+                <div><div class="text-sm font-semibold ${t.type === 'purchase' ? 'text-rose-600' : 'text-emerald-600'}">${t.type === 'purchase' ? 'বাকিতে মাল নিয়েছি' : 'টাকা দিয়েছি'}: ${formatTaka(t.amount)}</div>
+                <div class="text-xs text-slate-500">${dlrEsc(t.date)}${t.note ? ' · ' + dlrEsc(t.note) : ''}</div></div>
+                <button onclick="deleteDealerTxn('${t.id}')" class="text-rose-500 hover:text-rose-700 text-sm"><i class="fa-solid fa-trash"></i></button></div>`).join('') || '<p class="text-sm text-slate-400 py-4 text-center">কোনো লেনদেন নেই</p>';
+            openModal('modal-dealer-history');
+        }
+        function deleteDealerTxn(id) {
+            openConfirmDialog('লেনদেনটি মুছবেন?', 'এই এন্ট্রিটা মুছে গেলে ডিলারের বাকির হিসাব বদলে যাবে।', () => {
+                appData.dealerTxns = (appData.dealerTxns || []).filter(t => t.id !== id);
+                saveData();
+                if (appData.dealerTxns.some(t => t.dealer === dealerHistName)) openDealerHistory(dealerHistName); else closeModal('modal-dealer-history');
+            });
         }
 
         // ==================== CLOUD / LOGIN ====================
@@ -2710,7 +2829,7 @@
                 switchTab('dashboard');
             },
             onLogout() {
-                appData = { products: [], sales: [], servicings: [], expenses: [], dueTransactions: [] };
+                appData = { products: [], sales: [], servicings: [], expenses: [], dueTransactions: [], dealerTxns: [] };
                 document.body.classList.remove('role-staff');
                 document.getElementById('login-screen').style.display = 'flex'; showLoginForm();
                 refreshAllUI();
@@ -2794,7 +2913,7 @@ const OWNER_EMAILS = ["mintuahmed466@gmail.com"]; // শুধু এই ইম�
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
-const COLS = ['products', 'sales', 'servicings', 'expenses', 'dueTransactions'];
+const COLS = ['products', 'sales', 'servicings', 'expenses', 'dueTransactions', 'dealerTxns'];
 const last = {}; COLS.forEach(c => last[c] = new Map());
 let unsubs = [], ready = false, rq = false;
 const pending = new Set();
