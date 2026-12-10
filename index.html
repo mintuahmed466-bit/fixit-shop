@@ -512,6 +512,10 @@
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">মোবাইল নম্বর (বাকিতে বাধ্যতামূলক)</label>
                                 <input type="text" id="sale-customer-phone" placeholder="017XXXXXXXX" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm">
                             </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">ঠিকানা (ঐচ্ছিক)</label>
+                                <input type="text" id="sale-customer-address" placeholder="যেমন: গ্রাম/মহল্লা, বাজার" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                            </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -596,6 +600,10 @@
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">মোবাইল নম্বর *</label>
                                 <input type="text" id="srv-customer-phone" required placeholder="01XXXXXXXXX" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">ঠিকানা (ঐচ্ছিক)</label>
+                                <input type="text" id="srv-customer-address" placeholder="যেমন: গ্রাম/মহল্লা, বাজার" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
                             </div>
                         </div>
 
@@ -1169,6 +1177,10 @@
                     <label class="block text-xs font-semibold text-slate-700 mb-1">মোবাইল নম্বর *</label>
                     <input type="text" id="mdue-phone" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
                 </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ঠিকানা (ঐচ্ছিক)</label>
+                    <input type="text" id="mdue-address" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">বাকির পরিমাণ (৳) *</label>
@@ -1210,6 +1222,15 @@
             <div class="flex items-center justify-between"><h3 id="dealer-hist-title" class="text-lg font-bold text-slate-800"></h3><button onclick="closeModal('modal-dealer-history')" class="text-slate-400 hover:text-slate-600 text-xl"><i class="fa-solid fa-xmark"></i></button></div>
             <div id="dealer-hist-sum" class="text-sm text-slate-600"></div>
             <div id="dealer-hist-list" class="divide-y divide-slate-100"></div>
+        </div>
+    </div>
+    <div id="modal-address" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl p-5 space-y-3">
+            <h3 class="text-lg font-bold text-slate-800">কাস্টমারের ঠিকানা</h3>
+            <p id="addr-cust" class="text-sm text-slate-500"></p>
+            <input type="hidden" id="addr-key">
+            <input id="addr-input" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm" placeholder="যেমন: গ্রাম/মহল্লা, বাজার">
+            <div class="flex gap-2"><button onclick="closeModal('modal-address')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-xl">বাতিল</button><button onclick="saveAddress()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl">সেভ করুন</button></div>
         </div>
     </div>
     <div id="modal-dialog" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4 no-print">
@@ -1898,6 +1919,7 @@
 
             const customerName = document.getElementById('sale-customer-name').value.trim();
             const customerPhone = document.getElementById('sale-customer-phone').value.trim();
+            const customerAddress = document.getElementById('sale-customer-address').value.trim();
             const saleDate = document.getElementById('sale-date').value || getTodayStr();
 
             if (dueAmount > 0 && (!customerName || !customerPhone)) {
@@ -1935,6 +1957,7 @@
                     id: genId('DUE'),
                     customerName,
                     customerPhone,
+                    customerAddress,
                     date: saleDate,
                     type: 'due',
                     amount: dueAmount,
@@ -1948,6 +1971,7 @@
             renderCart();
             document.getElementById('sale-customer-name').value = '';
             document.getElementById('sale-customer-phone').value = '';
+            document.getElementById('sale-customer-address').value = '';
             document.getElementById('sale-payment-type').value = 'cash';
 
             saveData();
@@ -1976,7 +2000,7 @@
                         <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">${formatDateBn(s.date)}</td>
                         <td class="py-3 px-4">
                             <div class="font-semibold text-slate-800">${s.customerName}</div>
-                            <div class="text-xs text-slate-500">${s.customerPhone}</div>
+                            <div class="text-xs text-slate-500">${telLink(s.customerPhone)}</div>
                         </td>
                         <td class="py-3 px-4 text-xs text-slate-600 max-w-xs truncate" title="${itemSummary}">${itemSummary}</td>
                         <td class="py-3 px-4 text-right font-bold text-slate-800">${formatTaka(s.grandTotal)}</td>
@@ -2087,6 +2111,7 @@
             e.preventDefault();
             const customerName = document.getElementById('srv-customer-name').value.trim();
             const customerPhone = document.getElementById('srv-customer-phone').value.trim();
+            const customerAddress = document.getElementById('srv-customer-address').value.trim();
             const deviceModel = document.getElementById('srv-device-model').value.trim();
             const date = document.getElementById('srv-date').value || getTodayStr();
             const problem = document.getElementById('srv-problem').value.trim();
@@ -2119,6 +2144,7 @@
                     id: genId('DUE'),
                     customerName,
                     customerPhone,
+                    customerAddress,
                     date,
                     type: 'due',
                     amount: dueAmount,
@@ -2171,7 +2197,7 @@
                 <tr class="hover:bg-slate-50">
                     <td class="py-3 px-3">
                         <div class="font-bold text-slate-800">${s.customerName}</div>
-                        <div class="text-xs text-slate-500">${s.customerPhone} • ${formatDateBn(s.date)}</div>
+                        <div class="text-xs text-slate-500">${telLink(s.customerPhone)} • ${formatDateBn(s.date)}</div>
                     </td>
                     <td class="py-3 px-3">
                         <div class="font-semibold text-blue-700">${s.deviceModel}</div>
@@ -2329,12 +2355,14 @@
                         key,
                         customerName: tx.customerName,
                         customerPhone: tx.customerPhone,
+                        customerAddress: tx.customerAddress || '',
                         totalDueAdded: 0,
                         totalPaid: 0,
                         balance: 0,
                         transactions: []
                     };
                 }
+                if (!map[key].customerAddress && tx.customerAddress) map[key].customerAddress = tx.customerAddress;
                 if (tx.type === 'due') {
                     map[key].totalDueAdded += Number(tx.amount);
                     map[key].balance += Number(tx.amount);
@@ -2356,7 +2384,8 @@
 
             const filtered = grouped.filter(c =>
                 c.customerName.toLowerCase().includes(search) ||
-                c.customerPhone.includes(search)
+                c.customerPhone.includes(search) ||
+                (c.customerAddress || '').toLowerCase().includes(search)
             );
 
             const tbody = document.getElementById('due-ledger-body');
@@ -2367,14 +2396,15 @@
 
             tbody.innerHTML = filtered.map(c => `
                 <tr class="hover:bg-slate-50">
-                    <td class="py-3.5 px-4 font-bold text-slate-800">${c.customerName}</td>
-                    <td class="py-3.5 px-4 text-slate-600">${c.customerPhone}</td>
+                    <td class="py-3.5 px-4 font-bold text-slate-800">${c.customerName}<div class="text-xs font-normal text-slate-500">${c.customerAddress ? '<i class="fa-solid fa-location-dot"></i> ' + tlEsc(c.customerAddress) + ' ' : ''}<button onclick="openAddressModal('${c.key}')" class="text-blue-600 hover:underline">${c.customerAddress ? 'বদলান' : '+ ঠিকানা দিন'}</button></div></td>
+                    <td class="py-3.5 px-4 text-slate-600">${telLink(c.customerPhone)}</td>
                     <td class="py-3.5 px-4 text-right text-slate-600">${formatTaka(c.totalDueAdded)}</td>
                     <td class="py-3.5 px-4 text-right text-emerald-600 font-semibold">${formatTaka(c.totalPaid)}</td>
                     <td class="py-3.5 px-4 text-right font-bold ${c.balance > 0 ? 'text-rose-600 text-base' : 'text-emerald-600'}">
                         ${c.balance > 0 ? formatTaka(c.balance) : 'পরিশোধিত (৳ ০)'}
                     </td>
                     <td class="py-3.5 px-4 text-center space-x-1.5 whitespace-nowrap">
+                        ${dialBtn(c.customerPhone)}
                         ${c.balance > 0 ? `
                             <button onclick="openCollectDueModal('${c.key}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs">
                                 <i class="fa-solid fa-hand-holding-dollar mr-1"></i> টাকা আদায়
@@ -2394,7 +2424,7 @@
             if (!cust) return;
 
             document.getElementById('collect-customer-key').value = customerKey;
-            document.getElementById('collect-customer-info').textContent = `${cust.customerName} (${cust.customerPhone})`;
+            document.getElementById('collect-customer-info').innerHTML = `${tlEsc(cust.customerName)} (${telLink(cust.customerPhone)})${cust.customerAddress ? ' • ' + tlEsc(cust.customerAddress) : ''}`;
             document.getElementById('collect-current-due').textContent = formatTaka(cust.balance);
             document.getElementById('collect-amount').value = cust.balance;
             document.getElementById('collect-amount').max = cust.balance;
@@ -2418,6 +2448,7 @@
                 id: genId('PAY'),
                 customerName: cust.customerName,
                 customerPhone: cust.customerPhone,
+                customerAddress: cust.customerAddress || '',
                 date,
                 type: 'payment',
                 amount,
@@ -2435,7 +2466,7 @@
             if (!cust) return;
 
             document.getElementById('history-customer-title').textContent = cust.customerName;
-            document.getElementById('history-customer-subtitle').textContent = `মোবাইল: ${cust.customerPhone} | বর্তমান বকেয়া: ${formatTaka(cust.balance)}`;
+            document.getElementById('history-customer-subtitle').innerHTML = `মোবাইল: ${telLink(cust.customerPhone)} | ${cust.customerAddress ? 'ঠিকানা: ' + tlEsc(cust.customerAddress) + ' | ' : ''}বর্তমান বকেয়া: ${formatTaka(cust.balance)}`;
 
             const tbody = document.getElementById('due-history-list');
             tbody.innerHTML = cust.transactions.map(tx => `
@@ -2463,6 +2494,7 @@
             e.preventDefault();
             const customerName = document.getElementById('mdue-name').value.trim();
             const customerPhone = document.getElementById('mdue-phone').value.trim();
+            const customerAddress = document.getElementById('mdue-address').value.trim();
             const amount = parseFloat(document.getElementById('mdue-amount').value) || 0;
             const date = document.getElementById('mdue-date').value || getTodayStr();
             const note = document.getElementById('mdue-note').value.trim();
@@ -2473,6 +2505,7 @@
                 id: genId('DUE'),
                 customerName,
                 customerPhone,
+                    customerAddress,
                 date,
                 type: 'due',
                 amount,
@@ -2739,6 +2772,39 @@
                     showToast('সব ডেটা মুছে ফেলা হয়েছে!');
                 }
             );
+        }
+
+        // ==================== কাস্টমারের ঠিকানা ====================
+        function dueKeyOf(tx) { return (tx.customerPhone && tx.customerPhone !== '-') ? tx.customerPhone.trim() : tx.customerName.trim(); }
+        function openAddressModal(key) {
+            const c = getGroupedCustomerDues().find(x => x.key === key);
+            if (!c) return;
+            document.getElementById('addr-key').value = key;
+            document.getElementById('addr-cust').textContent = c.customerName + ' (' + c.customerPhone + ')';
+            document.getElementById('addr-input').value = c.customerAddress || '';
+            openModal('modal-address');
+        }
+        function saveAddress() {
+            const key = document.getElementById('addr-key').value;
+            const addr = document.getElementById('addr-input').value.trim();
+            appData.dueTransactions.forEach(tx => { if (dueKeyOf(tx) === key) tx.customerAddress = addr; });
+            closeModal('modal-address');
+            saveData();
+            showToast('ঠিকানা সেভ হয়েছে');
+        }
+
+        // ==================== ফোন কল (tel:) ====================
+        const tlEsc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        function phoneDigits(p) { return String(p || '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[^\d+]/g, ''); }
+        function telLink(p) {
+            const n = phoneDigits(p);
+            if (n.length < 6) return tlEsc(p || '');
+            return `<a href="tel:${n}" class="text-blue-600 font-semibold hover:underline"><i class="fa-solid fa-phone text-xs"></i> ${tlEsc(p)}</a>`;
+        }
+        function dialBtn(p) {
+            const n = phoneDigits(p);
+            if (n.length < 6) return '';
+            return `<a href="tel:${n}" class="inline-block px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold"><i class="fa-solid fa-phone mr-1"></i> কল</a>`;
         }
 
         // ==================== ডিলারের পাওনা ====================
