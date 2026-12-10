@@ -1,4 +1,4 @@
-const CACHE = 'shop-v10';
+const CACHE = 'shop-v12';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'hero.jpg'];
 const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const CDN = [

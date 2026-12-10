@@ -2404,7 +2404,6 @@
                         ${c.balance > 0 ? formatTaka(c.balance) : 'পরিশোধিত (৳ ০)'}
                     </td>
                     <td class="py-3.5 px-4 text-center space-x-1.5 whitespace-nowrap">
-                        ${dialBtn(c.customerPhone)}
                         ${c.balance > 0 ? `
                             <button onclick="openCollectDueModal('${c.key}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs">
                                 <i class="fa-solid fa-hand-holding-dollar mr-1"></i> টাকা আদায়
@@ -2424,7 +2423,7 @@
             if (!cust) return;
 
             document.getElementById('collect-customer-key').value = customerKey;
-            document.getElementById('collect-customer-info').innerHTML = `${tlEsc(cust.customerName)} (${telLink(cust.customerPhone)})${cust.customerAddress ? ' • ' + tlEsc(cust.customerAddress) : ''}`;
+            document.getElementById('collect-customer-info').innerHTML = `${tlEsc(cust.customerName)}${cust.customerAddress ? ' • ' + tlEsc(cust.customerAddress) : ''}`;
             document.getElementById('collect-current-due').textContent = formatTaka(cust.balance);
             document.getElementById('collect-amount').value = cust.balance;
             document.getElementById('collect-amount').max = cust.balance;
@@ -2804,7 +2803,7 @@
         function dialBtn(p) {
             const n = phoneDigits(p);
             if (n.length < 6) return '';
-            return `<a href="tel:${n}" class="inline-block px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold"><i class="fa-solid fa-phone mr-1"></i> কল</a>`;
+            return `<a href="tel:${n}" class="inline-block px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold"><i class="fa-solid fa-phone mr-1"></i> কল</a>`;
         }
 
         // ==================== ডিলারের পাওনা ====================
