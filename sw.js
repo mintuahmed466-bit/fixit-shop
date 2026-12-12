@@ -1,4 +1,4 @@
-const CACHE = 'shop-v16';
+const CACHE = 'shop-v17';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'favicon.png', 'apple-touch-icon.png'];
 const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const CDN = [
